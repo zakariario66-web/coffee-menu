@@ -1,0 +1,13 @@
+Cafe Menu
+
+Espresso - $2.50
+Americano - $3.00
+Latte - $3.50
+Cappuccino - $3.50
+Flat White - $3.75
+Mocha - $4.00
+Cold Brew - $4.00
+Tea (Black/Green/Herbal) - $2.75
+Pastries: Croissant - $2.75, Muffin - $2.50, Cookie - $2.00
+
+Thank you for visiting! Scan again for a quick menu reminder.
