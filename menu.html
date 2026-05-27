@@ -427,31 +427,34 @@
       <p><strong>Tip:</strong> Tap the browser menu to bookmark this page.</p>
     </div>
   </div>
-  
-  <div id="cart-panel" aria-live="polite">
+
+  <div id="cart-panel">
     <div class="cart">
       <h3>Your Order</h3>
       <div id="cart-items">(No items selected)</div>
       <div class="cart-total">Total: <span id="cart-total">$0.00</span></div>
       <div class="cart-actions">
-        <button id="clear-cart">Clear</button>
-        <button id="place-order">Place Order</button>
+        <button id="clear-cart" type="button">Clear</button>
+        <button id="place-order" type="button">Place Order</button>
       </div>
     </div>
   </div>
 
-  <div id="order-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true">
+  <div id="order-modal" class="modal hidden" aria-hidden="true">
     <div class="modal-backdrop"></div>
-    <div class="modal-panel" role="document">
-      <header class="modal-header">
-        <h3>Your Order</h3>
-        <button id="modal-close" aria-label="Close">✕</button>
-      </header>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-title">Confirm Order</h2>
+          <p id="modal-subtitle">Review your order before placing it.</p>
+        </div>
+        <button id="modal-close" aria-label="Close dialog">×</button>
+      </div>
       <div id="modal-body" class="modal-body"></div>
-      <footer class="modal-footer">
-        <button id="modal-print">Print Receipt</button>
-        <button id="modal-confirm">Confirm</button>
-      </footer>
+      <div class="modal-footer">
+        <button id="modal-print" type="button">Print Receipt</button>
+        <button id="modal-confirm" type="button">Confirm</button>
+      </div>
     </div>
   </div>
 
@@ -575,7 +578,10 @@
     const modalPrint = document.getElementById('modal-print');
     const modalConfirm = document.getElementById('modal-confirm');
 
+    let currentOrder = [];
+
     function showOrderModal(items) {
+      currentOrder = items;
       modalBody.innerHTML = '';
       let total = 0;
       items.forEach(it => {
@@ -591,6 +597,8 @@
       modalBody.appendChild(totalRow);
       modal.classList.remove('hidden');
       modal.setAttribute('aria-hidden', 'false');
+      modalConfirm.textContent = 'Confirm';
+      modalPrint.textContent = 'Print Receipt';
     }
 
     function closeModal() {
@@ -598,12 +606,27 @@
       modal.setAttribute('aria-hidden', 'true');
     }
 
+    function showOrderComplete() {
+      modalBody.innerHTML = '<div class="modal-complete">Order confirmed successfully! Your order is placed.</div>';
+      modalConfirm.textContent = 'Close';
+      modalPrint.textContent = 'Print Receipt';
+    }
+
     modalClose.addEventListener('click', closeModal);
+    modal.querySelector('.modal-backdrop')?.addEventListener('click', closeModal);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.getAttribute('aria-hidden') === 'false') {
+        closeModal();
+      }
+    });
     modalConfirm.addEventListener('click', () => {
-      // final confirmation
-      alert('Order confirmed — thank you!');
+      if (currentOrder.length === 0) {
+        closeModal();
+        return;
+      }
       clearCart();
-      closeModal();
+      showOrderComplete();
+      currentOrder = [];
     });
     modalPrint.addEventListener('click', () => {
       window.print();
@@ -611,7 +634,7 @@
   </script>
   <style>
     /* Modal styles */
-    .hidden { display: none; }
+    .modal.hidden { display: none; }
     .modal { position: fixed; inset: 0; display: grid; place-items: center; z-index: 2000; }
     .modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.35); }
     .modal-panel { position: relative; width: min(560px, calc(100% - 40px)); background: var(--surface); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.25); border:1px solid var(--border); padding: 16px; z-index: 10; }
@@ -619,6 +642,7 @@
     .modal-body { margin-top: 12px; max-height: 50vh; overflow:auto; }
     .modal-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed var(--border);}    
     .modal-total { margin-top:12px; font-size:1.1rem; text-align:right; }
+    .modal-complete { padding: 18px 0; text-align: center; font-size: 1rem; color: var(--text); }
     .modal-footer { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; }
     .modal-footer button { padding:8px 12px; border-radius:8px; border:1px solid var(--border); cursor:pointer; }
     @media print { .modal,.cart,#cart-panel, .qty-btn, .sugar-select, button { display:none !important; } body { background: white; } }
